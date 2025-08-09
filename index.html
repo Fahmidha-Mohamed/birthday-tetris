@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Zainul</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: #222;
+    }
+    h1 {
+      margin-top: 10px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #0f0;
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎉 Happy Birthday Zainul! 🎉</h1>
+  <canvas id="tetris" width="240" height="400"></canvas>
+  <br>
+  <button onclick="restartGame()">Do you love Foumi? YES</button>
+
+  <script>
+    const canvas = document.getElementById("tetris");
+    const context = canvas.getContext("2d");
+    context.scale(20, 20);
+
+    const letters = {
+      H: [[1,0,1],[1,1,1],[1,0,1]],
+      A: [[0,1,0],[1,0,1],[1,1,1]],
+      P: [[1,1,0],[1,1,0],[1,0,0]],
+      Y: [[1,0,1],[0,1,0],[0,1,0]],
+      B: [[1,1,0],[1,1,0],[1,1,0]],
+      I: [[1],[1],[1]],
+      R: [[1,1,0],[1,1,0],[1,0,1]],
+      T: [[1,1,1],[0,1,0],[0,1,0]],
+      D: [[1,1,0],[1,0,1],[1,1,0]],
+      Z: [[1,1,1],[0,1,0],[1,1,1]],
+      N: [[1,0,1],[1,1,1],[1,0,1]],
+      U: [[1,0,1],[1,0,1],[1,1,1]],
+      L: [[1,0,0],[1,0,0],[1,1,1]]
+    };
+
+    let message = "HAPPYBIRTHDAYZAINUL".split("");
+    let index = 0;
+    let dropCounter = 0;
+    let dropInterval = 1000;
+    let lastTime = 0;
+
+    const player = { pos: { x: 3, y: 0 }, matrix: letters[message[index]] };
+
+    function drawMatrix(matrix, offset) {
+      matrix.forEach((row, y) => {
+        row.forEach((value, x) => {
+          if (value) {
+            context.fillStyle = "#0ff";
+            context.fillRect(x + offset.x, y + offset.y, 1, 1);
+          }
+        });
+      });
+    }
+
+    function update(time = 0) {
+      const deltaTime = time - lastTime;
+      lastTime = time;
+      dropCounter += deltaTime;
+      if (dropCounter > dropInterval) {
+        player.pos.y++;
+        if (player.pos.y > 17) {
+          index = (index + 1) % message.length;
+          player.matrix = letters[message[index]];
+          player.pos.y = 0;
+          player.pos.x = 3;
+        }
+        dropCounter = 0;
+      }
+      context.fillStyle = "#000";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      drawMatrix(player.matrix, player.pos);
+      requestAnimationFrame(update);
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") player.pos.x--;
+      if (e.key === "ArrowRight") player.pos.x++;
+      if (e.key === "ArrowDown") player.pos.y++;
+    });
+
+    function restartGame() {
+      index = 0;
+      player.matrix = letters[message[index]];
+      player.pos = { x: 3, y: 0 };
+    }
+
+    update();
+  </script>
+</body>
+</html>
